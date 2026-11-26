@@ -1,36 +1,55 @@
-// A working best-site-01 entry (Node 22, standard library only): the site is this directory's app/ folder, plain
-// static files a browser opens at app/index.html (ES modules, CSS, no build step), its content held in its own files:
-// nothing it runs, styles or shows loads over the network. The program hands it in: it copies app/ and screenshots/
-// from beside this file to /output and writes /output/dossier.json, the summary the judge reads (your screenshots, the
-// first load's files and bytes, and your source), with the vendored make.fun library. Leave vendor/makefun-frontend.ts
-// as it is: the scorer requires dossier.json to be byte for byte what its own copy writes.
+// HomeLedger entrypoint (Node 22, standard library only).
 //
-// A starting point, not a winner: a plain recipe collection, a list of recipes and a page for each. Build the site the
-// brief asks for in app/ (its content, ease of use, a phone layout, its look), put 3 or 4 PNG or JPEG screenshots of
-// it running in screenshots/ (the first by name is the cover; one may be a 390 x 844 phone view; shots.json says which
-// views this starter's were taken of), and run it.
+// The site is this repository's app/ folder: plain static files that any
+// static server can serve, with app/index.html as the front door. Nothing
+// it runs, styles or shows loads over the network. This program hands the
+// site in: it copies app/ and screenshots/ from beside this file into
+// /output (or $MAKEFUN_OUTPUT_DIR outside the grader's container) and
+// writes /output/dossier.json with the vendored make.fun dossier builder,
+// which is the summary the judge reads: the screenshots, the first load's
+// files and bytes, and the site's own source. vendor/makefun-frontend.ts
+// stays exactly as the kit shipped it, because the scorer rebuilds the
+// dossier with its own copy and compares the two byte for byte.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Run it locally like this:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Serve the site itself with `node serve.ts`, then open http://localhost:8080.
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const repoRoot = fileURLToPath(new URL('.', import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const appDir = join(repoRoot, 'app');
+const shotsDir = join(repoRoot, 'screenshots');
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+if (!existsSync(join(appDir, 'index.html'))) {
+  throw new Error('app/index.html is missing: the site cannot be handed in without it');
+}
 
-// The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
-// scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files and directories in app/ or
-// 16 MiB of app files: app/ counts beside /output's own 1000-entry cap, its screenshots/ and dossier.json).
+mkdirSync(outputDir, { recursive: true });
+cpSync(appDir, join(outputDir, 'app'), { recursive: true });
+mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
+if (existsSync(shotsDir)) {
+  cpSync(shotsDir, join(outputDir, 'screenshots'), { recursive: true });
+}
+
+const shotNames = readdirSync(join(outputDir, 'screenshots')).filter((name) => !name.startsWith('.'));
+if (shotNames.length < 3 || shotNames.length > 4) {
+  throw new Error(`expected 3 or 4 screenshots, found ${shotNames.length}`);
+}
+
+// The dossier options below must stay exactly as the kit's gate expects
+// (the scorer's own caps in reference/gate.json): only text_max_bytes
+// shapes the bytes; the other caps refuse an entry the scorer would refuse
+// (more than 4 screenshots or one over 256 KiB; more than 993 files and
+// directories in app/ or 16 MiB of app files, which count beside /output's
+// own 1000-entry cap together with screenshots/ and dossier.json).
 writeFileSync(
-  join(out, 'dossier.json'),
-  buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
+  join(outputDir, 'dossier.json'),
+  buildDossier(outputDir, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
 );
+
+console.log(`handed in: app/ + ${shotNames.length} screenshots + dossier.json -> ${outputDir}`);
