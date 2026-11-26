@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeLedger — Household Budget Planner</title>
+<meta name="description" content="HomeLedger is a household budget planner: plan income and spending, track bills, grow savings goals and see where every dollar goes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">$</span>
+      <span class="brand-name">HomeLedger</span>
+      <span class="brand-tag">Household budget planner</span>
+    </a>
+    <nav class="mainnav" aria-label="Main navigation">
+      <a href="#/" data-nav="dashboard">Dashboard</a>
+      <a href="#/planner" data-nav="planner">Budget Planner</a>
+      <a href="#/transactions" data-nav="transactions">Transactions</a>
+      <a href="#/goals" data-nav="goals">Savings Goals</a>
+      <a href="#/bills" data-nav="bills">Bill Tracker</a>
+      <a href="#/reports" data-nav="reports">Reports</a>
+    </nav>
+    <div class="monthbox">
+      <label for="month-select">Month</label>
+      <select id="month-select" aria-label="Choose month"></select>
+    </div>
+  </div>
+</header>
+
+<main id="view" class="wrap" aria-live="polite"></main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p><strong>HomeLedger</strong> — a household budget planner that runs entirely in your browser. Your figures are stored on this device only, never sent anywhere.</p>
+    <p class="footer-links">
+      <a href="#/planner">Plan a budget</a> ·
+      <a href="#/transactions">Add a transaction</a> ·
+      <a href="#/goals">Start a savings goal</a> ·
+      <a href="#/bills">Track a bill</a> ·
+      <button type="button" class="linklike" id="reset-demo">Reset demo data</button>
+    </p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
